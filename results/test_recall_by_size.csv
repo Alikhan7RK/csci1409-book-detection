@@ -1,0 +1,7 @@
+run,setup,recall small (<1%),recall medium (1-5%),recall large (>5%)
+img640_seed0,baseline 640,0.222,0.167,0.458
+img640_seed1,baseline 640,0.222,0.125,0.468
+img640_seed2,baseline 640,0.306,0.292,0.581
+img960_seed0,change 960,0.278,0.264,0.596
+img960_seed1,change 960,0.25,0.278,0.473
+img960_seed2,change 960,0.222,0.312,0.542

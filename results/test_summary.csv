@@ -1,0 +1,5 @@
+,test_mAP50,test_mAP50,test_precision,test_precision,test_recall,test_recall
+,mean,std,mean,std,mean,std
+setup,,,,,,
+baseline 640,0.5521,0.0107,0.7168,0.0851,0.3629,0.0726
+change 960,0.5968,0.0097,0.7461,0.0275,0.4152,0.0326

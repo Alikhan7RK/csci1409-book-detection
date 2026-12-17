@@ -1,0 +1,2 @@
+run,threshold_from_val,test_mAP50,test_precision,test_recall,TP,FP,FN
+coco_no_finetune,0.1,0.6074,0.4602,0.6789,260,305,123

@@ -1,0 +1,7 @@
+run,setup,seed,threshold_from_val,test_mAP50,test_precision,test_recall,TP,FP,FN,command
+img640_seed0,baseline 640,0,0.45,0.5483,0.7862,0.3264,125,34,258,python src/recompute_map.py --gt data/test/labels --pred results/predictions/img640_seed0 --conf 0.45
+img640_seed1,baseline 640,1,0.4,0.5438,0.7423,0.3159,121,42,262,python src/recompute_map.py --gt data/test/labels --pred results/predictions/img640_seed1 --conf 0.4
+img640_seed2,baseline 640,2,0.3,0.5641,0.6218,0.4465,171,104,212,python src/recompute_map.py --gt data/test/labels --pred results/predictions/img640_seed2 --conf 0.3
+img960_seed0,change 960,0,0.35,0.6039,0.7222,0.4413,169,65,214,python src/recompute_map.py --gt data/test/labels --pred results/predictions/img960_seed0 --conf 0.35
+img960_seed1,change 960,1,0.45,0.5858,0.7398,0.3786,145,51,238,python src/recompute_map.py --gt data/test/labels --pred results/predictions/img960_seed1 --conf 0.45
+img960_seed2,change 960,2,0.4,0.6007,0.7762,0.4256,163,47,220,python src/recompute_map.py --gt data/test/labels --pred results/predictions/img960_seed2 --conf 0.4
