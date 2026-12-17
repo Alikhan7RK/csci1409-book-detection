@@ -1,0 +1,7 @@
+# My own test set (phone photos, labeled by hand). Used ONLY for the final evaluation.
+# The evaluation notebook sets "path" to the absolute location of data/test.
+path: data/test
+train: images   # not used for training; Ultralytics only requires the key
+val: images
+names:
+  0: book
