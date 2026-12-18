@@ -19,10 +19,10 @@ CSCI1409 Final Project (Option B): fine-tuned YOLO book detector tested on my ow
 - GPS location was removed for privacy (`src/prepare_photos.py`). Photos were resized to 1920 px on the long side so the repository can be pushed (`src/resize_test_images.py`); labels are normalized (0–1), so they did not change. Full-resolution originals are kept on my laptop.
 - 125 photos taken; 26 removed before labeling (15 near-duplicates or too dark, 11 dense shelves) and 2 during labeling (test_064, test_125: stacks of thin spines that cannot be separated).
 - **97 photos**: 82 with books + 15 without books (to measure false boxes); **383 boxes**, drawn by hand in makesense.ai.
-- Variation: library, home, café; daylight / lamp / dim light; near / far; books flat / standing / open / stacked / in hand / partly hidden.
+- Variation: different rooms at home and bookshelves outside home; daylight / lamp / dim light; near / far; books flat / standing / open / stacked / in hand / partly hidden.
 - At most ~15–20 books per photo; photos with dense rows or stacks of thin spines that cannot be separated were removed.
 - No faces, names or personal data. Blurred if needed.
-- Pushed to GitHub on [date], **before any training**. Never changed after.
+- Pushed to GitHub on 17 December 2026 (commit `255fc24`), **before any training**. Never changed after.
 
 ## Labeling rules — class `book` (id 0)
 
@@ -52,7 +52,7 @@ Reason: a notebook and a book look the same to a camera, so I cannot reliably se
 
 ### Empty photos (no target object)
 - Photos with **no book anywhere**, including the background and the image edges.
-- Places: corridors, canteen, empty desks, stairs.
+- Examples: walls, windows, plants, a TV corner, a ceiling lamp, and look-alikes such as closed laptops and a folder.
 - They have an empty label file. They test **false boxes**.
 
 ### Unclear cases
@@ -91,7 +91,7 @@ Environment: Google Colab, Tesla T4, Python 3.13, ultralytics 8.4.244, torch 2.1
 - Input size 960 improves mAP@0.5 on my photos by +0.045, mostly through recall (medium boxes: recall 0.20 → 0.29). On validation it did not help.
 - Negative result: the COCO model without fine-tuning is as good as the fine-tuned one; fine-tuning on Open Images (many unlabeled books) lowered recall.
 - Errors: `results/errors_img640_seed2.csv` and `results/errors_img640_seed2/` (yellow = missed, red = false box, blue = correct, green = ground truth).
-- Weights: `weights/best_640.pt`, `weights/best_960.pt` (chosen on validation). All 6 runs: Google Drive folder [link].
+- Weights: `weights/best_640.pt`, `weights/best_960.pt` (chosen on validation).
 
 ## AI use
 I used Claude (Anthropic), a chat assistant, to explain concepts, to draft the notebooks and helper scripts, to debug errors, and to help draft the report and slides. No coding agent edited this repository; I made every commit myself. I collected and labeled all test photos by hand, ran every notebook, and checked the code and every reported number.
