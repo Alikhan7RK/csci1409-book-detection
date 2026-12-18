@@ -15,10 +15,12 @@ CSCI1409 Final Project (Option B): fine-tuned YOLO book detector tested on my ow
 - My own phone photos are used **only as the test set**.
 
 ## Test set collection
-- Taken by me with my phone ([phone model]) on [dates], in [places]. Originals are kept with EXIF metadata.
-- **[N] photos**: [N1] with books + [N2] without books (to measure false boxes).
+- Taken by me with my phone (iPhone 16 Pro Max) on 16–17 December 2026. Date and phone model are kept in the EXIF metadata (`data/test/photo_list.csv` lists each file's original name, date and phone).
+- GPS location was removed for privacy (`src/prepare_photos.py`). Photos were resized to 1920 px on the long side so the repository can be pushed (`src/resize_test_images.py`); labels are normalized (0–1), so they did not change. Full-resolution originals are kept on my laptop.
+- 125 photos taken; 26 removed before labeling (15 near-duplicates or too dark, 11 dense shelves) and 2 during labeling (test_064, test_125: stacks of thin spines that cannot be separated).
+- **97 photos**: 82 with books + 15 without books (to measure false boxes); **383 boxes**, drawn by hand in makesense.ai.
 - Variation: library, home, café; daylight / lamp / dim light; near / far; books flat / standing / open / stacked / in hand / partly hidden.
-- At most ~15 books per photo (no full shelves).
+- At most ~15–20 books per photo; photos with dense rows or stacks of thin spines that cannot be separated were removed.
 - No faces, names or personal data. Blurred if needed.
 - Pushed to GitHub on [date], **before any training**. Never changed after.
 
@@ -41,6 +43,8 @@ Reason: a notebook and a book look the same to a camera, so I cannot reliably se
 4. **Stack of books** → one box per book, if its top and bottom edges are visible.
    If you cannot see where one book ends, box only the books you can separate,
    and write the file name in `unclear_cases.md`.
+5. **Leaning book** → the smallest straight box that contains the whole visible book. Boxes of neighbouring books may overlap.
+6. Thin copybooks (e.g. 12 pages) count as books if they have a cover; thickness does not matter.
 
 ### When to skip a book (no box)
 - Less than **30%** of the book is visible.
@@ -59,18 +63,35 @@ and use the same decision for all similar cases.
 ### Examples
 | Image | What is labeled | Why |
 |---|---|---|
-| `[examples/...]` | [ ] | [ ] |
-| `[examples/...]` | [ ] | [ ] |
-| `[examples/...]` | nothing | empty photo |
+| `data/test/images/test_001.jpg` | 11 leaning books, overlapping straight boxes; white folder not boxed | leaning-book rule; folders are not books |
+| `data/test/images/test_016.jpg` | 6 books of a diagonal stack | one box per book, all ends visible |
+| `data/test/images/test_084.jpg` | nothing | empty photo with a look-alike (closed laptop) |
+
+More decisions: `unclear_cases.md`.
 
 ## How to reproduce
-1. `notebooks/01_get_data.ipynb` — download and filter training/validation data (Colab, CPU).
-2. `notebooks/02_train.ipynb` — [to be added]
-3. `notebooks/03_evaluate.ipynb` — [to be added]
-4. `python src/recompute_map.py` — [to be added]
+Environment: Google Colab, Tesla T4, Python 3.13, ultralytics 8.4.244, torch 2.14.1 (`requirements.txt`).
+1. `notebooks/01_get_data.ipynb` — download and filter training/validation data (CPU, seed 42).
+2. `notebooks/02_train.ipynb` — 6 runs: `YOLO('yolo11n.pt').train(data=dataset.yaml, epochs=30, imgsz=640|960, batch=16, seed=0|1|2, deterministic=True)`. Log: `results/experiments.csv`, loss curves: `results/loss_curves.png`.
+3. `notebooks/03_evaluate.ipynb` — threshold chosen on validation (best F1), test set evaluated once, predictions saved in `results/predictions/<run>/`.
+4. Recompute any test number from the saved predictions, without running a model:
+   ```
+   python src/recompute_map.py --gt data/test/labels --pred results/predictions/img960_seed0 --conf 0.35
+   ```
+   (the exact command for each run is in `results/test_results.csv`).
+5. `demo.ipynb` — one-cell inference on a new photo with `weights/best_960.pt` (or `weights/best_640.pt`).
 
-## Results
-[to be added after the final evaluation on the test set]
+## Results (test set = my 97 photos, mean ± std over seeds 0, 1, 2)
+| Setup | Val mAP@0.5 | Test mAP@0.5 | Test precision | Test recall |
+|---|---|---|---|---|
+| Baseline, imgsz 640 | 0.164 ± 0.016 | 0.552 ± 0.011 | 0.72 ± 0.09 | 0.36 ± 0.07 |
+| **Change, imgsz 960** | 0.151 ± 0.019 | **0.597 ± 0.010** | 0.75 ± 0.03 | 0.42 ± 0.03 |
+| COCO YOLO11n, no fine-tuning | – | 0.607 | 0.46 | 0.68 |
+
+- Input size 960 improves mAP@0.5 on my photos by +0.045, mostly through recall (medium boxes: recall 0.20 → 0.29). On validation it did not help.
+- Negative result: the COCO model without fine-tuning is as good as the fine-tuned one; fine-tuning on Open Images (many unlabeled books) lowered recall.
+- Errors: `results/errors_img640_seed2.csv` and `results/errors_img640_seed2/` (yellow = missed, red = false box, blue = correct, green = ground truth).
+- Weights: `weights/best_640.pt`, `weights/best_960.pt` (chosen on validation). All 6 runs: Google Drive folder [link].
 
 ## AI use
-[to be added]
+I used Claude (Anthropic), a chat assistant, to explain concepts, to draft the notebooks and helper scripts, to debug errors, and to help draft the report and slides. No coding agent edited this repository; I made every commit myself. I collected and labeled all test photos by hand, ran every notebook, and checked the code and every reported number.
